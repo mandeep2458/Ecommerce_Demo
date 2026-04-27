@@ -1,0 +1,43 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug iOS (Hermes)",
+            "cwd": "${workspaceFolder}",
+            "type": "reactnativedirect",
+            "request": "launch",
+            "platform": "ios",
+            "sourceMaps": true,
+            "sourceMapPathOverrides": {
+                "metro://ProjectRoot/*": "${workspaceFolder}/*",
+                "/__BUNDLE_START_URL__/*": "${workspaceFolder}/*",
+                "/*/TestApp/*": "${workspaceFolder}/*"
+            }
+        },
+        {
+            "name": "Debug Android (Hermes)",
+            "cwd": "${workspaceFolder}",
+            "type": "reactnativedirect",
+            "request": "launch",
+            "platform": "android",
+            "sourceMaps": true,
+            "sourceMapPathOverrides": {
+                "metro://ProjectRoot/*": "${workspaceFolder}/*",
+                "/__BUNDLE_START_URL__/*": "${workspaceFolder}/*",
+                "/*/TestApp/*": "${workspaceFolder}/*"
+            }
+        },
+        {
+            "name": "Attach to Hermes (running app)",
+            "cwd": "${workspaceFolder}",
+            "type": "reactnativedirect",
+            "request": "attach",
+            "sourceMaps": true,
+            "sourceMapPathOverrides": {
+                "metro://ProjectRoot/*": "${workspaceFolder}/*",
+                "/__BUNDLE_START_URL__/*": "${workspaceFolder}/*",
+                "/*/TestApp/*": "${workspaceFolder}/*"
+            }
+        }
+    ]
+}
