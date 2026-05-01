@@ -9,21 +9,35 @@ import { CartContext, getCartContext } from "../../context/CartContext";
 import { NativeStackNavigationProp, NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../types/RootStackParamList";
 import { useNavigation } from "@react-navigation/native";
+import { DrawerNavigationProp } from "@react-navigation/drawer";
+import { useEffect, useState } from "react";
 
-type CartScreenPropsType=NativeStackScreenProps<RootStackParamList,'CartScreen'>;
+type CartScreenPropsType=NativeStackScreenProps<RootStackParamList,'Cart'>;
 
 function CartScreen(){
-   
-     const {deleteCartItem,carts,totalPrice}=getCartContext()
-     const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList,'CartScreen'>>();
      
- 
-  
+     const {deleteCartItem,carts,totalPrice}=getCartContext()
+    
+      const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList,'Cart'>>();
+
+      const drawerNavigation = useNavigation<DrawerNavigationProp<RootStackParamList>>();
+      const[isProductDetailsInclude,setisProductDetailsInclude]=useState<boolean>(false);
+      useEffect(()=>{
+      const state = navigation.getState();
+      const history = state.routes.map(route => route.name);
+      if(history.includes("ProductDetails"))      
+         setisProductDetailsInclude(true)
+      },[])
+    
   return(
    <LinearGradient colors={['#FDF0F3', '#FFFBFC']} style={{flex:1}}>
         <View >
-              <Header isSecondScreen={true} title="My Cart" onLeftIconTap={()=>{
+              <Header isSecondScreen={isProductDetailsInclude} title="My Cart" onLeftIconTap={()=>{
+                if(isProductDetailsInclude)
                navigation.pop();
+              else
+                drawerNavigation.openDrawer();
+
               }}/>
                 
                 <View style={styles.container}>
@@ -74,7 +88,8 @@ function CartScreen(){
 export default CartScreen;
 const styles=StyleSheet.create({
   container:{
-    paddingBottom:150
+    paddingTop:20,
+    paddingBottom:170
   },
   emptyView:{
   

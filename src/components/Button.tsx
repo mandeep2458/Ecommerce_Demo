@@ -1,7 +1,7 @@
 import { TouchableOpacity,StyleSheet, Text } from "react-native";
 
-function Button({title,onClick}:{title:string;onClick:()=>void}){
-  return (<TouchableOpacity style={styles.buttonStyle} onPress={()=>onClick()}>
+function Button({title,onClick,isDisabled=true}:{title:string;onClick:()=>void,isDisabled?:boolean}){
+  return (<TouchableOpacity style={[styles.buttonStyle,!isDisabled&&{opacity:0.7}]} disabled={!isDisabled} onPress={()=>onClick()}>
                 <Text style={styles.buttonTextStyle}>{title}</Text>
          </TouchableOpacity>);
 }

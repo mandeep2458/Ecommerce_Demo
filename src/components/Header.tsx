@@ -1,9 +1,10 @@
 import {StyleSheet, View,Image, TouchableOpacity,Text } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { useUserContext } from '../context/UserContext';
+import { useUserImageContext } from '../context/UserImageContext';
 
-function Header({title,isSecondScreen,onLeftIconTap}:{title?:string,isSecondScreen:boolean,onLeftIconTap:()=>void}){
-        const userContext=useUserContext();    
+function Header({title,isSecondScreen,onLeftIconTap}:
+    {title?:string,isSecondScreen:boolean,onLeftIconTap:()=>void}){
+        const userContext=useUserImageContext();    
 return(
     <View style={styles.container}>
         {

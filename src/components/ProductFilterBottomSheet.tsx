@@ -22,9 +22,9 @@ export default function ProductFilterBottomSheet({refRBSheet,min,max,setMax,setM
             backgroundColor: '#000',
           },
            container: {
-      borderTopLeftRadius: 25,
-      borderTopRightRadius: 25,
-      padding:20,height:350
+                borderTopLeftRadius: 25,
+                borderTopRightRadius: 25,
+                padding:20,height:350,paddingTop:10
      
     },
         }}
@@ -36,10 +36,14 @@ export default function ProductFilterBottomSheet({refRBSheet,min,max,setMax,setM
           enabled: false,
         }}>
        <View style={{padding:10}}>
-            <Text style={styles.heading}>Filter Products</Text>          
+        
+            <Text style={styles.heading}>Filter</Text>          
                 <View style={styles.section}>
-              
-                    <Text style={styles.sectionTitle}>Price Range</Text>
+                    <View style={{   flexDirection: "row",}}>
+
+                       <Text style={styles.sectionTitle}>Price Range</Text>
+
+                    </View>
 
                     <View style={styles.priceRow}>
                         <TextInput
@@ -117,6 +121,8 @@ export default function ProductFilterBottomSheet({refRBSheet,min,max,setMax,setM
                 fontSize: 16,
                 fontWeight: "600",
                 marginBottom: 12,
+                alignSelf:"center",
+                textAlign:"center"
             },
             priceRow: {
                 flexDirection: "row",

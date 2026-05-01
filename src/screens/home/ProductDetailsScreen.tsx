@@ -56,7 +56,7 @@ function ProductDetailsScreen( props:ProductDetailsPropsType ){
             quantity:quantity,
           }  
             addCartItems(item);
-            navigation.navigate('CartScreen');
+            navigation.navigate('Cart');
         //   if(cartItems.find((item)=>item.id==productItem._id)){
         //     cartItems.map((productCartItem)=>
         //     {
@@ -176,7 +176,7 @@ function ProductDetailsScreen( props:ProductDetailsPropsType ){
                                 <Text style={styles.buttonTextStyle}>Add to Cart</Text>
                             </TouchableOpacity> */}
                             <View style={styles.quantityContainer}>
-                               <View style={{flexDirection:"row",justifyContent:'space-between'}}>
+                               <View style={{flexDirection:"row",justifyContent:'space-between',alignContent:"center"}}>
                                   <TouchableOpacity style={{
                                     backgroundColor:'#DC807B',
                                      borderRadius:70,width:40,height:40,padding:2}} onPress={()=>addQuantity()}>
@@ -184,7 +184,7 @@ function ProductDetailsScreen( props:ProductDetailsPropsType ){
                                                     color:"#ffff",
                                                     fontWeight:"500",
                                                     alignSelf:"center",
-                                                    verticalAlign:'middle',textAlignVertical:'center'
+                                                    verticalAlign:'middle',textAlignVertical:'center',
                                                     }}>+</Text>
                                   </TouchableOpacity>
                                    <Text style={[styles.title,{verticalAlign:'middle'}]}>{quantity}</Text>

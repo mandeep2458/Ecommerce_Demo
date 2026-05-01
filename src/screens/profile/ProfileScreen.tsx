@@ -7,14 +7,20 @@ import {CameraOptions, launchCamera, launchImageLibrary} from 'react-native-imag
 import { useContext, useEffect, useRef, useState } from "react";
 import RBSheet from "react-native-raw-bottom-sheet";
 import  AsyncStorage  from "@react-native-async-storage/async-storage";
-import { useUserContext } from "../../context/UserContext";
+import { useUserImageContext } from "../../context/UserImageContext";
+import { UserContext, useUserContext } from "../../context/UserContext";
+import Header from "../../components/Header";
+import { useNavigation } from "@react-navigation/native";
+import { DrawerNavigationProp } from "@react-navigation/drawer";
+import { RootStackParamList } from "../../types/RootStackParamList";
 function ProfileScreen()
 {
     const [imageUri,setimageUri]=useState<string|undefined>(undefined);
     const actionSheetRef = useRef<React.ElementRef<typeof RBSheet>> (null);
-   
-    const userContext=useUserContext();
+          const drawerNavigation = useNavigation<DrawerNavigationProp<RootStackParamList>>();
     
+    const userContext=useUserContext();
+    const userImageContext=useUserImageContext();
     let options:CameraOptions={
                     mediaType: 'photo',
                     cameraType: 'back',
@@ -44,7 +50,7 @@ function ProfileScreen()
 
                 const uri = result.assets?.[0]?.uri;
                 if(uri)
-                   userContext.saveImage(uri);
+                   userImageContext.saveImage(uri);
                
             
     }
@@ -54,33 +60,46 @@ function ProfileScreen()
           if(result){
                 const uri=result.assets?.[0].uri;
                 if(uri)
-                  userContext.saveImage(uri);
+                  userImageContext.saveImage(uri);
             }
           
     }
+     const onMenuIconTapped=()=>{
+      drawerNavigation.openDrawer();
+     }
     return(<LinearGradient colors={['#FDF0F3', '#FFFBFC']} style={{flex:1}}>
     <View style={styles.container}>
-        <View style={{alignSelf:'center'}}>
-            <TouchableOpacity style={{
-                borderRadius:50,padding:3,
-                borderWidth: 2, width:100,
-                borderColor: '#E55B5B',
-                borderStyle: 'solid',alignSelf:'center',position:"absolute"
-                }} onPress={()=>onProfileImageTapped()}>
-                  {
-                    userContext.imageUri?<Image source={{uri:userContext.imageUri}} style={{height:90,width:90,alignSelf:'center',borderRadius:50,}}/>:
-                      <Image source={require("../../assets/user.png")} style={{height:90,width:90,alignSelf:'center'}}/>
+         {/* <Header onLeftIconTap={() => onMenuIconTapped()} isSecondScreen={false}/> */}
+           <TouchableOpacity onPress={()=>onMenuIconTapped()}>
+                             <View style={styles.menuIconContainerStyle}>
+                              
+                                <Image source={require('../../assets/menu.png')} style={styles.menuIconStyle}/>
+                             </View>
+                     </TouchableOpacity>
+          <View style={{alignSelf:'center'}}>
+                  <TouchableOpacity style={{
+                      borderRadius:50,padding:3,
+                      borderWidth: 2, width:100,
+                      borderColor: '#E55B5B',
+                      borderStyle: 'solid',  position: 'relative',
+                      }} onPress={()=>onProfileImageTapped()}>
+                        {
+                          userImageContext.imageUri?<Image source={{uri:userImageContext.imageUri}} style={{height:90,width:90,alignSelf:'center',borderRadius:50,}}/>:
+                            <Image source={require("../../assets/user.png")} style={{height:90,width:90,alignSelf:'center'}}/>
 
-                    
+                          
 
-                  }  
+                        }  
 
-            </TouchableOpacity>
-                 <View style={[styles.iconBorder, styles.shadowProp]}>
-            
-                  <FontAwesome5 name="camera" size={20} color={'red'}/>
-                </View>
-        </View>
+                  </TouchableOpacity>
+                   <View style={[styles.iconBorder, styles.shadowProp]}>
+                        <FontAwesome5 name="camera" size={20} color={'red'}/>
+                    </View>
+          </View>
+          <Text style={{alignSelf:"center",textAlignVertical:"center",position:"relative"}}>{userContext.email}</Text>
+
+       
+
        <RBSheet ref={actionSheetRef}  customStyles={{
           wrapper: {
             backgroundColor: 'rgba(0,0,0,0.35)',
@@ -113,22 +132,35 @@ function ProfileScreen()
 export default ProfileScreen;
 const styles=StyleSheet.create({
     container:{
-      padding:20,
-     
+      flex: 1,padding:20,
+   gap:30,
       
     },iconBorder:{
-        backgroundColor:"#FFFF",
-        padding:5,
-        height:40,
-        width:40,
-        borderRadius:30,
-        alignItems:"center",
-        justifyContent:"center",
-        position:"absolute",
-        bottom:-100,
-        left:20,
-        marginTop:17,
+        position: 'absolute',
+      right: 0,
+      bottom: 0,
+      backgroundColor: '#ffff',
+      width: 35,
+      height: 35,
+      borderRadius: 30,
+      justifyContent: 'center',
+      alignItems: 'center',
+       
         
+    },
+     menuIconStyle:{
+     height:22,
+     width:22,
+     justifyContent:"center",
+     alignItems:"center",
+    },
+    menuIconContainerStyle:{
+        backgroundColor:"#FFFF",
+        padding:10,
+        height:44,
+        width:44,
+        borderRadius:30,
+       
     },
      shadowProp: {
     shadowColor: '#171717',

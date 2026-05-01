@@ -15,12 +15,13 @@ import ProductFilterBottomSheet from '../../components/ProductFilterBottomSheet'
 import RBSheet from 'react-native-raw-bottom-sheet';
 import  AsyncStorage  from "@react-native-async-storage/async-storage";
 import NetInfo from '@react-native-community/netinfo';
+import { PRODUCTITEMS_KEY } from '../../constants/Constants';
+import { DrawerNavigationProp } from '@react-navigation/drawer';
 
 const categories:string[]=["All","New","Mens","Womens","Kids"];
 
   
 function HomeScreen(){
-      const PRODUCTITEMS_KEY = 'product_items';
     const {likedProducts}= getLikedItemContext()
 
   const [selectedCategory,setSelectedCategory]=useState("All");
@@ -34,6 +35,7 @@ function HomeScreen(){
       const [min,setmin]=useState<string>("");
   const {addLikedItem}=getLikedItemContext()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList,'Home'>>();
+  const drawerNavigation = useNavigation<DrawerNavigationProp<RootStackParamList>>();
   const refRBSheet=useRef< React.ElementRef<typeof RBSheet>>(null);
   const skeletonData: ProductItem[] = [
   { _id: 0, title: '', price: 0, image: '',oldPrice:"",discountedPrice:0, description: "",
@@ -106,6 +108,7 @@ const selectedCatergoriesOperations={
       }
 };
     useEffect(() => {
+      
      loadProducts();
     }, []);
 
@@ -183,6 +186,9 @@ const selectedCatergoriesOperations={
 
           
      }
+     const onMenuIconTapped=()=>{
+      drawerNavigation.openDrawer();
+     }
      const toggleLike=(productItem:ProductItem)=>{
       setProductItems((pItems)=>pItems.map((item)=>{
         if(item._id==productItem._id)
@@ -226,7 +232,7 @@ const selectedCatergoriesOperations={
   return(
     <LinearGradient colors={['#FDF0F3', '#FFFBFC']} style={{flex:1}}>
           <View >
-              <Header isSecondScreen={false} onLeftIconTap={()=>{}}/>
+              <Header isSecondScreen={false} onLeftIconTap={()=>onMenuIconTapped()}/>
                 <View style={styles.container}>
                 
                     <FlatList data={loading ? skeletonData : productItems} keyExtractor={(_, index) => index.toString()}
