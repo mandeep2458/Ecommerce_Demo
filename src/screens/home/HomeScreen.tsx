@@ -1,9 +1,9 @@
-import {View,StyleSheet,Text,FlatList,Button ,Platform,} from 'react-native';
+import {View,StyleSheet,Text,FlatList,Button ,Platform, PermissionsAndroid, Alert, Linking,} from 'react-native';
 import React, { useState,useEffect, useRef } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import Header from '../../components/Header';
 import ProductCard from '../../components/ProductCard';
-
+import messaging, { getMessaging, getToken, onMessage, registerDeviceForRemoteMessages } from '@react-native-firebase/messaging'
 import  SearchBar  from '../../components/SearchBar';
 import  Category  from '../../components/Category';
 import { ProductItem, ProductResponse } from '../../models/Product';
@@ -17,6 +17,7 @@ import  AsyncStorage  from "@react-native-async-storage/async-storage";
 import NetInfo from '@react-native-community/netinfo';
 import { PRODUCTITEMS_KEY } from '../../constants/Constants';
 import { DrawerNavigationProp } from '@react-navigation/drawer';
+import { log } from 'firebase/firestore/pipelines';
 
 const categories:string[]=["All","New","Mens","Womens","Kids"];
 
@@ -108,10 +109,22 @@ const selectedCatergoriesOperations={
       }
 };
     useEffect(() => {
-      
+      requestNotificationAsync();
      loadProducts();
     }, []);
+    useEffect(() => {
+       const messaging = getMessaging();
 
+        const unsubscribe = onMessage(messaging, async remoteMessage => {
+            Alert.alert("A new FCM message arrived!", JSON.stringify(remoteMessage));
+          });
+          return unsubscribe;
+        // const unsubscribe = messaging().onMessage(async remoteMessage => {
+        //   Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
+        // });
+
+        // return unsubscribe;
+      }, []);
    const setLikedItems=(productItems:ProductItem[])=>{
             console.debug(productItems)
             console.log(productItems);
@@ -129,6 +142,57 @@ const selectedCatergoriesOperations={
             setProductItems(updatedItems);
 
    }
+      const requestNotificationAsync = async () => {
+        try {
+            if (Platform.OS !== 'android') {
+              requestFCMToken();
+              return true;
+            }
+
+            if (Platform.Version < 33) {
+              requestFCMToken();
+              return true;
+            }
+
+            const result = await PermissionsAndroid.request(
+              PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS
+            );
+
+      if (result === PermissionsAndroid.RESULTS.GRANTED) {
+          requestFCMToken();
+          return true;
+        }
+
+      if (result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
+            Alert.alert(
+              'Permission required',
+              'Please enable notifications from app settings.',
+              [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Open Settings', onPress: () => Linking.openSettings() },
+              ]
+            );
+            return false;
+      }
+
+        Alert.alert('Please allow notification permission');
+        return false;
+      } catch (error) {
+        console.log('Notification permission error:', error);
+        return false;
+      }
+    };
+          const requestFCMToken=async()=>{
+            try{
+                const messaging = getMessaging();
+                await registerDeviceForRemoteMessages(messaging);
+                const token= getToken(messaging);
+                console.log("**token",token);
+            }
+            catch(error){
+              console.log(error);
+            }
+          }
     async function loadProducts() {
         setLoading(true);
         const cached = await AsyncStorage.getItem(PRODUCTITEMS_KEY);

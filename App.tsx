@@ -6,7 +6,7 @@
  */
 
 import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, Text, View } from 'react-native';
+import { Alert, Image, PermissionsAndroid, StatusBar, Text, View } from 'react-native';
 import{NavigationContainer} from '@react-navigation/native'
 import Entypo from "react-native-vector-icons/Entypo";
 import AntDesign from "react-native-vector-icons/AntDesign";
@@ -29,15 +29,17 @@ import CartProvider, { CartContext, getCartContext } from './src/context/CartCon
 import { LikedItemContextProvider } from './src/context/LikeContext';
 import { CustomTabbar } from './src/components/CustomTabbar';
 import ProfileScreen from './src/screens/profile/ProfileScreen';
-import { UserImageContextProvider } from './src/context/UserImageContext';
+import { UserImageContextProvider, useUserImageContext } from './src/context/UserImageContext';
 import LoginScreen from './src/screens/auth/LoginScreen';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { firebase_auth } from './FirebaseConfig';
 import  AsyncStorage  from "@react-native-async-storage/async-storage";
 import { UserData_KEY } from './src/constants/Constants';
-import { UserContext } from './src/context/UserContext';
+import { UserContext, useUserContext } from './src/context/UserContext';
 import { createDrawerNavigator, DrawerContent, DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
+import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
+import LinearGradient from 'react-native-linear-gradient';
 
 
 
@@ -48,7 +50,7 @@ import { createDrawerNavigator, DrawerContent, DrawerContentScrollView, DrawerIt
     
 
       function TabNavigator(){
-              return( <Tab.Navigator tabBar={props=><CustomTabbar {...props}/>} screenOptions={{
+         return( <Tab.Navigator initialRouteName='Home' tabBar={props=><CustomTabbar {...props}/>} screenOptions={{
                       headerShown:false,
                       tabBarShowLabel:false,
                       tabBarActiveTintColor:"#E55B5B"
@@ -63,7 +65,7 @@ import { createDrawerNavigator, DrawerContent, DrawerContentScrollView, DrawerIt
                   return <Entypo name={"home"} size={size} color={color}/>
                 }}}/>
 
-                   <Tab.Screen name='Like' component={LikeScreen} options={{
+                   <Tab.Screen name='Like'  component={LikeScreen} options={{
                     tabBarIcon:({
                       focused,
                       size,
@@ -104,39 +106,82 @@ import { createDrawerNavigator, DrawerContent, DrawerContentScrollView, DrawerIt
                 }
               }}/>
 
-                    </Tab.Navigator>);
+           </Tab.Navigator>);
       }
       function DrawerNavigator(){
         return(
-           <Drawer.Navigator  screenOptions={{
-                      headerShown:false,}} drawerContent={props=>(
-                        <DrawerContentScrollView {...props}>
-                           <DrawerItem label={'Home'} onPress={()=>{
-                            // props.navigation.navigate('Tabs');
-                            // props.navigation.getParent()?.navigate('Home');
-                              props.navigation.navigate('Tabs', { screen: 'Home' });
+           <Drawer.Navigator screenOptions={{headerShown:false,}}  drawerContent={props=>{
+                         const activeTab =
+                          props.state.routes[props.state.index]?.state?.routes?.[
+                            props.state.routes[props.state.index]?.state?.index ?? 0
+                          ]?.name?? "Home";
+                                  const userImageContext=useUserImageContext();    
+                                  const userContext=useUserContext();
+                                  
+                          
+                          return (
+                            <DrawerContentScrollView {...props}  contentContainerStyle={{paddingTop: 30}}>
+                               
+                            
+                              <View style={{alignItems: "center",gap: 12,marginBottom: 30}}>
+                                   <View style={{alignSelf:'center'}}>
+                                                     <View style={{
+                                                         borderRadius:50,padding:3,
+                                                         borderWidth: 2, width:100,
+                                                         borderColor: '#E55B5B',
+                                                         borderStyle: 'solid',  
+                                                         }} >
+                                                           {
+                                                             userImageContext.imageUri?
+                                                             <Image source={{uri:userImageContext.imageUri}} 
+                                                             style={{height:90,width:90,alignSelf:'center',borderRadius:50,}}/>:
+                                                               <Image source={require("../Ecommerce_Demo/src/assets/user.png")} 
+                                                               style={{height:90,width:90,alignSelf:'center'}}/>
+                                   
+                                                             
+                                   
+                                                           }  
+                                   
+                                                     </View>
+                                                      <View style={{ position: 'absolute',
+                                                                      right: 0,
+                                                                      bottom: 0,
+                                                                      backgroundColor: '#ffff',
+                                                                      width: 35,
+                                                                      height: 35,
+                                                                      borderRadius: 30,
+                                                                      justifyContent: 'center',
+                                                                      alignItems: 'center',}}>
+                                                           <FontAwesome5 name="camera" size={20} color={'red'}/>
+                                                       </View>
+                                   </View>
+                                   <Text style={{alignSelf:"center",textAlignVertical:"center",
+                                    position:"relative",fontWeight:"500",fontSize:15}}>{userContext.email}</Text>
 
-                           }}/>
-                             <DrawerItem label={'Like'} onPress={()=>{
-                            // props.navigation.navigate('Tabs');
-                            // props.navigation.getParent()?.navigate('Like');
-                            props.navigation.navigate('Tabs', { screen: 'Like' });
-
-                           }}/>
-                            <DrawerItem label={'Cart'} onPress={()=>{
-                            // props.navigation.navigate('Tabs');
-                            // props.navigation.getParent()?.navigate('Cart');
-                             props.navigation.navigate('Tabs', { screen: 'Cart' });
-
-                           }}/>
-                             <DrawerItem label={'Profile'} onPress={()=>{
-                              props.navigation.navigate('Tabs', { screen: 'Account' });
-
-                            // props.navigation.navigate('Tabs');
-                            // props.navigation.getParent()?.navigate('Account');
-                           }}/>
-                        </DrawerContentScrollView>
-                      )}>
+                                </View>
+                                <DrawerItem label={'Home'} focused={activeTab=="Home"}  activeTintColor="#E55B5B"
+                                      activeBackgroundColor="#FFECEF" onPress={()=>{
+                                    props.navigation.navigate('Tabs', { screen: 'Home' });
+                                }}/>
+                                  <DrawerItem label={'Like'} focused={activeTab=="Like"}  activeTintColor="#E55B5B"
+                                      activeBackgroundColor="#FFECEF" onPress={()=>{ 
+                                  props.navigation.navigate('Tabs', { screen: 'Like' });
+                                }}/>
+                                  <DrawerItem label={'Cart'} focused={activeTab=="Cart"}  activeTintColor="#E55B5B"
+                                      activeBackgroundColor="#FFECEF" onPress={()=>{
+                                  props.navigation.navigate('Tabs', { screen: 'Cart' });
+                                }}/>
+                                  <DrawerItem label={'Account'} focused={activeTab=="Account"}  activeTintColor="#E55B5B"
+                                      activeBackgroundColor="#FFECEF" onPress={()=>{
+                                    props.navigation.navigate('Tabs', { screen: 'Account' });
+                                }}/>
+                            </DrawerContentScrollView>
+                         
+                         );
+                      }
+                       
+                       
+                      }>
 
                          <Drawer.Screen name="Tabs" component={TabNavigator} />
 
@@ -155,6 +200,7 @@ import { createDrawerNavigator, DrawerContent, DrawerContentScrollView, DrawerIt
                    console.log("Current User:"+user);
               });
            },[]);
+           
             const getUserData=async()=>{
               const loggedInUser= await AsyncStorage.getItem(UserData_KEY);
               if(loggedInUser){
